@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1117">
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem("log-monitor-theme");
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", (savedTheme || systemTheme) === "dark");
+    })();
+  </script>
+  <title>Log Monitor</title>
+  <link rel="stylesheet" href="/styles/tailwind.css">
+</head>
+
+<body class="min-w-[320px] h-screen bg-[#f4f7fb] text-[#172033] antialiased dark:bg-[#0d1117] dark:text-[#e7edf5]">
+  <div class="flex flex-col overflow-hidden mx-auto h-screen w-full max-w-360 p-3.5 min-[801px]:p-7">
+    <header
+      class="flex flex-col items-start justify-between gap-6 px-1 pt-1.5 pb-4.5 min-[801px]:flex-row min-[801px]:items-center min-[801px]:px-1.5 min-[801px]:pb-7">
+      <div class="flex items-center gap-3.5">
+        <div
+          class="grid h-10.5 w-10.5 place-items-center rounded-xl border border-emerald-600/40 bg-emerald-500/10 text-[28px] leading-none text-emerald-700 dark:border-emerald-300/40 dark:bg-emerald-300/10 dark:text-emerald-300"
+          aria-hidden="true">⌁</div>
+        <div>
+          <p class="m-0 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-[#617084]">FCCA /
+            OPERATIONS</p>
+          <h1 class="m-0 mt-1 text-[22px] font-semibold tracking-[-0.03em]">Log Monitor</h1>
+        </div>
+      </div>
+      <div class="flex w-full items-center justify-between gap-4.5 min-[801px]:w-auto">
+        <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-[#8b99aa]" aria-live="polite">
+          <span class="size-2 rounded-full bg-amber-400 shadow-[0_0_0_4px_rgba(243,191,112,0.1)] dark:bg-amber-300"
+            id="status-dot" aria-hidden="true"></span>
+          <span id="status-label">Conectando</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 dark:border-[#293443] dark:bg-[#151b23] dark:text-[#e7edf5] dark:hover:border-[#3b4a5d] dark:hover:bg-[#202c3a]"
+            id="theme-toggle" type="button" aria-label="Alternar tema" aria-pressed="false">
+            <span aria-hidden="true" id="theme-icon">☾</span>
+            <span id="theme-label">Tema</span>
+          </button>
+          <button
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.25 py-2.25 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:translate-y-px focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 dark:border-[#293443] dark:bg-[#151b23] dark:text-[#e7edf5] dark:hover:border-[#3b4a5d] dark:hover:bg-[#202c3a]"
+            id="refresh-button" type="button">
+            <span aria-hidden="true">↻</span>
+            Atualizar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="flex-1 grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)] min-[801px]:grid-cols-[330px_minmax(0,1fr)] dark:border-[#293443] dark:bg-[#151b23] dark:shadow-[0_24px_70px_rgba(0,0,0,0.2)]">
+      <aside
+        class="flex min-w-0 min-h-65 flex-col border-b border-slate-200 bg-slate-50/70 min-[801px]:border-r min-[801px]:border-b-0 dark:border-[#293443] dark:bg-[#0d1117]/40"
+        aria-label="Lista de logs">
+        <div class="mx-5 mt-5.5 flex items-start justify-between">
+          <div>
+            <p class="m-0 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-[#617084]">Arquivos
+            </p>
+            <p class="m-0 mt-1.5 text-xs text-slate-600 dark:text-[#8b99aa]" id="log-count">Carregando...</p>
+          </div>
+          <span
+            class="rounded-[5px] border border-emerald-600/25 bg-emerald-500/10 px-1.5 py-1 text-[9px] font-extrabold tracking-[0.12em] text-emerald-700 dark:border-emerald-300/25 dark:bg-emerald-300/10 dark:text-emerald-300">LIVE</span>
+        </div>
+
+        <label
+          class="mx-5 mt-5.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-slate-500 focus-within:outline-2 focus-within:outline-emerald-500 focus-within:outline-offset-2 dark:border-[#293443] dark:bg-[#151b23] dark:text-[#617084]"
+          for="search-input">
+          <span aria-hidden="true">⌕</span>
+          <input
+            class="w-full min-w-0 border-0 bg-transparent py-2.5 text-xs text-slate-800 outline-0 placeholder:text-slate-400 dark:text-[#e7edf5] dark:placeholder:text-[#617084]"
+            id="search-input" type="search" placeholder="Buscar por nome..." autocomplete="off">
+          <kbd
+            class="rounded border border-slate-200 px-1.5 py-0.5 font-sans text-[10px] text-slate-500 dark:border-[#293443] dark:text-[#617084]">/</kbd>
+        </label>
+
+        <div
+          class="scrollbar-slim flex min-h-0 flex-1 flex-col gap-1 overflow-auto p-[18px_12px_20px] max-[800px]:max-h-55"
+          id="log-list" aria-live="polite"></div>
+        <div class="mx-5 mb-6 mt-auto hidden text-center text-xs leading-relaxed text-slate-600 dark:text-[#8b99aa]"
+          id="list-empty"></div>
+      </aside>
+
+      <section class="flex min-w-0 min-h-115 flex-col" aria-label="Conteúdo do log">
+        <div
+          class="flex min-h-23 flex-col items-start justify-between gap-3 border-b border-slate-200 p-5 min-[801px]:flex-row min-[801px]:items-end min-[801px]:gap-5 min-[801px]:px-6.5 dark:border-[#293443]">
+          <div class="flex min-w-0 items-center gap-3">
+            <span
+              class="grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-slate-100 font-mono text-[9px] font-extrabold text-emerald-700 dark:border-[#293443] dark:bg-[#1b2430] dark:text-emerald-300"
+              aria-hidden="true">LOG</span>
+            <div class="min-w-0">
+              <p class="m-0 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-[#617084]">
+                Arquivo selecionado</p>
+              <h2
+                class="m-0 mt-1 max-w-[75vw] overflow-hidden font-mono text-[15px] font-semibold text-ellipsis whitespace-nowrap min-[801px]:max-w-[48vw]"
+                id="selected-log-name">Selecione um log</h2>
+            </div>
+          </div>
+          <p class="m-0 max-w-full text-left text-[11px] leading-relaxed text-slate-500 min-[801px]:max-w-[45%] min-[801px]:text-right dark:text-[#617084]"
+            id="selected-log-meta">Escolha um arquivo na lista para visualizar seu conteúdo.</p>
+        </div>
+
+        <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div
+            class="m-auto grid max-w-[320px] justify-items-center p-10 text-center text-slate-600 dark:text-[#8b99aa]"
+            id="content-loading" hidden>
+            <span
+              class="size-6 animate-spin rounded-full border-2 border-slate-200 border-t-emerald-600 dark:border-[#293443] dark:border-t-emerald-300"
+              aria-hidden="true"></span>
+            <p class="m-0 mt-4 text-xs leading-relaxed">Carregando conteúdo...</p>
+          </div>
+          <div
+            class="m-auto grid max-w-[320px] justify-items-center p-10 text-center text-slate-600 dark:text-[#8b99aa]"
+            id="content-empty">
+            <div
+              class="grid size-13 place-items-center rounded-[14px] border border-slate-200 bg-slate-100 font-mono text-[15px] text-emerald-700 dark:border-[#293443] dark:bg-[#1b2430] dark:text-emerald-300"
+              aria-hidden="true">{ }</div>
+            <h3 class="m-0 mt-4 text-[15px] font-semibold text-slate-800 dark:text-[#e7edf5]">Nenhum log selecionado
+            </h3>
+            <p class="m-0 mt-2 text-xs leading-[1.7]">Selecione um arquivo ao lado para acompanhar os detalhes da
+              execução.</p>
+          </div>
+          <div class="m-auto max-w-[320px] justify-items-center p-10 text-center text-slate-600 dark:text-[#8b99aa]"
+            id="content-error" hidden>
+            <div
+              class="grid size-13 place-items-center rounded-[14px] border border-slate-200 bg-slate-100 font-mono text-[15px] text-red-600 dark:border-[#293443] dark:bg-[#1b2430] dark:text-red-400"
+              aria-hidden="true">!</div>
+            <h3 class="m-0 mt-4 text-[15px] font-semibold text-slate-800 dark:text-[#e7edf5]">Não foi possível carregar
+              o log</h3>
+            <p class="m-0 mt-2 text-xs leading-[1.7]" id="content-error-message">Tente atualizar a lista e selecionar o
+              arquivo novamente.</p>
+          </div>
+          <pre
+            class="scrollbar-slim m-0 h-full w-full overflow-auto bg-linear-to-br from-slate-50 to-white p-6.5 font-mono text-xs leading-[1.8] text-slate-700 tab-2 whitespace-pre-wrap wrap-break-word focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 dark:from-[#0d1117]/55 dark:to-[#151b23]/20 dark:text-[#cbd6e2]"
+            id="log-content" hidden tabindex="0"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/scripts/app.js" defer></script>
+</body>
+
+</html>

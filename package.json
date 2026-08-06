@@ -1,0 +1,35 @@
+{
+  "name": "log-viewer-web",
+  "version": "1.0.0",
+  "description": "A simple and modern web page to list logs from the ./logs directory.",
+  "main": "dist/server.js",
+  "scripts": {
+    "start": "node dist/server.js",
+    "styles:build": "tailwindcss -i ./src/styles.css -o ./public/styles/tailwind.css --minify",
+    "styles:watch": "tailwindcss -i ./src/styles.css -o ./public/styles/tailwind.css --watch",
+    "build": "npm run styles:build && tsc",
+    "dev": "concurrently --kill-others-on-fail \"npm:styles:watch\" \"tsx watch src/server.ts\"",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.1.2",
+    "concurrently": "^10.0.4",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.9",
+    "typescript": "^7.0.2"
+  },
+  "keywords": [
+    "logs",
+    "web",
+    "express",
+    "typescript"
+  ],
+  "author": "misteregis",
+  "license": "MIT"
+}

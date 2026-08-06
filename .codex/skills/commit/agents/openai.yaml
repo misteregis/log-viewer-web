@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "Gerar e aplicar commit"
+  short_description: "Gera mensagem de commit e aplica nos staged"
+  default_prompt: "Use $commit para analisar os arquivos staged e aplicar o commit."
